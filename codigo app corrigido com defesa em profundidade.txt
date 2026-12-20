@@ -1,0 +1,25 @@
+import sqlite3
+import bcrypt  # requer instalação: pip install bcrypt
+
+def fazer_login(usuario, senha):
+    conexao = sqlite3.connect('banco_de_dados.db')
+    try:
+        cursor = conexao.cursor()
+        
+        # Consulta apenas o hash da senha, usando consulta parametrizada
+        query = "SELECT password_hash FROM usuarios WHERE username = ?"
+        cursor.execute(query, (usuario,))
+        resultado = cursor.fetchone()
+        
+        if resultado is None:
+            return "Acesso Negado."
+        
+        stored_hash = resultado[0]
+        
+        # Verificar senha usando bcrypt (comparação segura contra timing attacks)
+        if bcrypt.checkpw(senha.encode('utf-8'), stored_hash):
+            return "Acesso Permitido!"
+        else:
+            return "Acesso Negado."
+    finally:
+        conexao.close()

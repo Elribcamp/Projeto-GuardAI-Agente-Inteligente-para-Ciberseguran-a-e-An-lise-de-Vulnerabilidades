@@ -1,0 +1,18 @@
+import sqlite3
+
+def fazer_login(usuario, senha):
+    conexao = sqlite3.connect('banco_de_dados.db')
+    cursor = conexao.cursor()
+    
+    # CORREÇÃO: usar placeholders (?) em vez de concatenação de string
+    query = "SELECT * FROM usuarios WHERE username = ? AND password = ?"
+    
+    # CORREÇÃO: passar os parâmetros como tupla no segundo argumento de execute()
+    cursor.execute(query, (usuario, senha))
+    resultado = cursor.fetchone()
+    conexao.close()
+    
+    if resultado:
+        return "Acesso Permitido!"
+    else:
+        return "Acesso Negado."
